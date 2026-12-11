@@ -33,7 +33,48 @@ To develop a C program using the static storage class in a function with a param
 ### Step 8:
   Stop
 # Program:
+#include <stdio.h>
+
+/* Function with a parameter and no return value */
+void incrementValue(float start)
+{
+    static int   initialized = 0;   /* static: set up only once          */
+    static float value;             /* static: retains value between calls */
+
+    if (!initialized)
+    {
+        value = start;              /* first call: take the input value  */
+        initialized = 1;
+    }
+
+    value += 100.25f;               /* increment on every call           */
+    printf("%.2f  ", value);
+}
+
+int main()
+{
+    float input;
+    int i;
+
+    printf("Enter the input value: ");
+    if (scanf("%f", &input) != 1)
+    {
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    printf("Output: ");
+    for (i = 0; i < 5; i++)
+    {
+        incrementValue(input);      /* call 5 times */
+    }
+    printf("\n");
+
+    return 0;
+}
 # Output:
+<img width="1917" height="684" alt="image" src="https://github.com/user-attachments/assets/261fd621-7e9c-4d6b-9074-c4027be9cc3f" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -79,7 +120,64 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 11:
   Stop
 # Program:
+#include <stdio.h>
+
+/* Arithmetic functions: all share the same signature so one pointer type fits them all */
+float add(int a, int b)      { return (float)(a + b); }
+float subtract(int a, int b) { return (float)(a - b); }
+float multiply(int a, int b) { return (float)(a * b); }
+float divide(int a, int b)   { return (float)a / b; }
+
+int main()
+{
+    int a, b, choice;
+    float result;
+
+    /* Array of function pointers, indexed by (menu choice - 1) */
+    float (*operation[4])(int, int) = { add, subtract, multiply, divide };
+
+    printf("Enter two integers: ");
+    if (scanf("%d %d", &a, &b) != 2)
+    {
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    printf("\n===== MENU =====\n");
+    printf("1. Addition\n");
+    printf("2. Subtraction\n");
+    printf("3. Multiplication\n");
+    printf("4. Division\n");
+    printf("Enter your choice (1-4): ");
+
+    if (scanf("%d", &choice) != 1 || choice < 1 || choice > 4)
+    {
+        printf("Invalid choice.\n");
+        return 1;
+    }
+
+    if (choice == 4 && b == 0)
+    {
+        printf("Error: Division by zero is not allowed.\n");
+        return 1;
+    }
+
+    /* Call the selected function through its pointer */
+    result = operation[choice - 1](a, b);
+
+    if (choice == 4)
+        printf("\nResult: %d / %d = %.2f\n", a, b, result);
+    else
+    {
+        char symbol[] = { '+', '-', '*' };
+        printf("\nResult: %d %c %d = %d\n", a, symbol[choice - 1], b, (int)result);
+    }
+
+    return 0;
+}
 # Output:
+<img width="1919" height="683" alt="image" src="https://github.com/user-attachments/assets/1348f8bf-415f-46bf-827b-89bfa47321dc" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -123,7 +221,76 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
+#include <stdio.h>
+
+#define MAX_EMP 100
+
+struct Employee
+{
+    int   empNo;
+    char  name[50];
+    float salary;
+};
+
+int main()
+{
+    struct Employee emp[MAX_EMP];
+    int n, i;
+    float maxSalary;
+
+    printf("Enter the number of employees (max %d): ", MAX_EMP);
+    if (scanf("%d", &n) != 1 || n <= 0 || n > MAX_EMP)
+    {
+        printf("Invalid number of employees.\n");
+        return 1;
+    }
+
+    /* Read employee details */
+    for (i = 0; i < n; i++)
+    {
+        printf("\nEmployee %d\n", i + 1);
+
+        printf("  Employee number: ");
+        if (scanf("%d", &emp[i].empNo) != 1)
+        {
+            printf("Invalid input.\n");
+            return 1;
+        }
+
+        printf("  Name: ");
+        scanf(" %49[^\n]", emp[i].name);   /* reads a name with spaces */
+
+        printf("  Salary: ");
+        if (scanf("%f", &emp[i].salary) != 1)
+        {
+            printf("Invalid input.\n");
+            return 1;
+        }
+    }
+
+    /* Pass 1: find the highest salary */
+    maxSalary = emp[0].salary;
+    for (i = 1; i < n; i++)
+    {
+        if (emp[i].salary > maxSalary)
+            maxSalary = emp[i].salary;
+    }
+
+    /* Pass 2: display every employee who has that salary (handles ties) */
+    printf("\nEmployee(s) with the highest salary:\n");
+    printf("%-10s %-20s %-10s\n", "Emp No", "Name", "Salary");
+    printf("------------------------------------------\n");
+    for (i = 0; i < n; i++)
+    {
+        if (emp[i].salary == maxSalary)
+            printf("%-10d %-20s %-10.2f\n", emp[i].empNo, emp[i].name, emp[i].salary);
+    }
+
+    return 0;
+}
 # Output:
+<img width="1919" height="685" alt="image" src="https://github.com/user-attachments/assets/4696ba3a-9719-49bd-a8b3-827a870ad2e9" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -166,7 +333,129 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 9:
   Stop
 # Program:
+#include <stdio.h>
+
+struct Date
+{
+    int day, month, year;
+};
+
+struct Person
+{
+    char        name[50];
+    struct Date dob;                 /* date of birth        */
+    struct Date today;               /* present date         */
+    int         years, months, days; /* calculated age       */
+};
+
+/* Returns 1 if the year is a leap year */
+int isLeap(int y)
+{
+    return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+}
+
+/* Returns the number of days in month m of year y */
+int daysInMonth(int m, int y)
+{
+    int d[] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+    if (m == 2 && isLeap(y))
+        return 29;
+    return d[m - 1];
+}
+
+/* Returns 1 if the date is a valid calendar date */
+int isValidDate(struct Date d)
+{
+    if (d.year < 1 || d.month < 1 || d.month > 12)
+        return 0;
+    return d.day >= 1 && d.day <= daysInMonth(d.month, d.year);
+}
+
+/* Returns 1 if date a is earlier than date b */
+int isBefore(struct Date a, struct Date b)
+{
+    if (a.year != b.year)   return a.year < b.year;
+    if (a.month != b.month) return a.month < b.month;
+    return a.day < b.day;
+}
+
+/* Structure passed by reference: the function fills in the age fields */
+void calculateAge(struct Person *p)
+{
+    int prevMonth, prevYear;
+
+    p->years  = p->today.year  - p->dob.year;
+    p->months = p->today.month - p->dob.month;
+    p->days   = p->today.day   - p->dob.day;
+
+    /* Borrow days from the previous month if needed */
+    if (p->days < 0)
+    {
+        prevMonth = p->today.month - 1;
+        prevYear  = p->today.year;
+        if (prevMonth == 0)
+        {
+            prevMonth = 12;
+            prevYear--;
+        }
+        p->days += daysInMonth(prevMonth, prevYear);
+        p->months--;
+    }
+
+    /* Borrow months from the year if needed */
+    if (p->months < 0)
+    {
+        p->months += 12;
+        p->years--;
+    }
+}
+
+int main()
+{
+    struct Person person;
+
+    printf("Enter name: ");
+    scanf(" %49[^\n]", person.name);
+
+    printf("Enter date of birth (dd mm yyyy): ");
+    if (scanf("%d %d %d", &person.dob.day, &person.dob.month, &person.dob.year) != 3)
+    {
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    printf("Enter today's date (dd mm yyyy): ");
+    if (scanf("%d %d %d", &person.today.day, &person.today.month, &person.today.year) != 3)
+    {
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    if (!isValidDate(person.dob) || !isValidDate(person.today))
+    {
+        printf("Invalid date entered.\n");
+        return 1;
+    }
+
+    if (isBefore(person.today, person.dob))
+    {
+        printf("Date of birth cannot be after today's date.\n");
+        return 1;
+    }
+
+    calculateAge(&person);   /* address of the structure is passed */
+
+    printf("\nName         : %s\n", person.name);
+    printf("Date of birth: %02d/%02d/%04d\n", person.dob.day, person.dob.month, person.dob.year);
+    printf("Today's date : %02d/%02d/%04d\n", person.today.day, person.today.month, person.today.year);
+    printf("Present age  : %d years, %d months, %d days\n",
+           person.years, person.months, person.days);
+
+    return 0;
+}
 # Output:
+<img width="1535" height="547" alt="image" src="https://github.com/user-attachments/assets/f2e842a6-3f01-48b6-b9eb-864e5e51d697" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -202,7 +491,43 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10:
   Stop
 # Program:
+#include <stdio.h>
+
+union Data
+{
+    int  i;
+    char c;
+};
+
+int main()
+{
+    union Data  d;
+    union Data *ptr;     /* pointer to a union */
+
+    ptr = &d;            /* ptr now holds the address of the union */
+
+    printf("Enter an integer value (e.g., 65): ");
+    if (scanf("%d", &ptr->i) != 1)   /* store the value through the pointer */
+    {
+        printf("Invalid input.\n");
+        return 1;
+    }
+
+    printf("\nAccessing the union through a pointer:\n");
+    printf("As integer   : %d\n", ptr->i);
+    printf("As character : %c\n", ptr->c);
+
+    printf("\nSize of union     : %zu bytes\n", sizeof(union Data));
+    printf("Address of union  : %p\n", (void *)ptr);
+    printf("Address of ptr->i : %p\n", (void *)&ptr->i);
+    printf("Address of ptr->c : %p\n", (void *)&ptr->c);
+
+    return 0;
+}
 # Output:
+
+<img width="1535" height="547" alt="image" src="https://github.com/user-attachments/assets/9f4d06bf-2cac-4f98-9f61-28b28c81d4c9" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
